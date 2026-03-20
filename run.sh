@@ -26,6 +26,12 @@ fi
 mkdir -p ./config ./config/wg_confs
 
 if [ "$mode" = "client" ]; then
+    if [ -d "./config/wg_confs/wg_confs" ]; then
+        echo "Invalid nested path detected: ./config/wg_confs/wg_confs/." >&2
+        echo "Move *.conf files to ./config/wg_confs/ and remove the nested directory." >&2
+        exit 1
+    fi
+
     set -- ./config/wg_confs/*.conf
     if [ "$1" = "./config/wg_confs/*.conf" ]; then
         echo "Client mode requires tunnel config in ./config/wg_confs/, e.g. wg0.conf." >&2
