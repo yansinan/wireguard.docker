@@ -1,0 +1,19 @@
+[Interface]
+Address = 10.0.8.202/32
+PrivateKey = REPLACE_WITH_LOCALGW_PRIVATE_KEY
+DNS = 223.5.5.5
+
+# 允许 WireGuard 客户端把流量转发到本地 LAN。
+# eth0 是容器内出口网卡，通常无需改。
+PostUp = iptables -A FORWARD -i %i -o eth0 -j ACCEPT; iptables -A FORWARD -i eth0 -o %i -m state --state RELATED,ESTABLISHED -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+PreDown = iptables -D FORWARD -i %i -o eth0 -j ACCEPT; iptables -D FORWARD -i eth0 -o %i -m state --state RELATED,ESTABLISHED -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+
+[Peer]
+PublicKey = REPLACE_WITH_CLOUD_SERVER_PUBLIC_KEY
+# 可选预共享密钥，不使用就删除这一行
+PresharedKey = REPLACE_WITH_PRESHARED_KEY
+Endpoint = wg.z-core.cn:51820
+
+# 关键: 需要包含本地 LAN 网段，保证其它 WG 节点可访问 192.168.1.x
+AllowedIPs = 10.0.8.0/24,192.168.1.0/24
+PersistentKeepalive = 60
