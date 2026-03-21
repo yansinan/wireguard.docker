@@ -14,7 +14,7 @@ docker run -d \
   -e WG_HOST="$wg_host" \
   -e PASSWORD_HASH="$password_hash" \
   -e WG_DEFAULT_ADDRESS="${WG_DEFAULT_ADDRESS:-10.0.8.x}" \
-  -e WG_DEFAULT_DNS="${WG_DEFAULT_DNS:-10.0.8.1}" \
+  -e WG_DEFAULT_DNS="${WG_DEFAULT_DNS:-10.0.8.202}" \
   -e WG_ALLOWED_IPS="${WG_ALLOWED_IPS:-10.0.8.0/24,192.168.1.0/24}" \
   -v "$state_dir:/etc/wireguard" \
   -p "${WG_PORT:-51820}:51820/udp" \

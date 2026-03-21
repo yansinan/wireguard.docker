@@ -61,7 +61,7 @@ export PASSWORD_HASH='your-bcrypt-hash'
 常用可覆盖变量：
 
 - `WG_DEFAULT_ADDRESS`，默认 `10.0.8.x`
-- `WG_DEFAULT_DNS`，默认 `10.0.8.1`
+- `WG_DEFAULT_DNS`，默认 `10.0.8.202`
 - `WG_ALLOWED_IPS`，默认 `10.0.8.0/24,192.168.1.0/24`
 - `WG_STATE_DIR`，默认 `$HOME/.wg-easy`
 - `WG_PORT`，默认 `51820`
