@@ -5,10 +5,10 @@ mode="${1:-client}"
 
 case "$mode" in
     client)
-        exec "$(dirname "$0")/runDocker.sh"
+        exec "$(dirname "$0")/run_client.sh"
         ;;
     server)
-        exec "$(dirname "$0")/runWG-easy-server.sh"
+        exec "$(dirname "$0")/run_server.sh"
         ;;
     *)
         echo "Usage: $0 [client|server]" >&2

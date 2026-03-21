@@ -5,11 +5,10 @@
 ## 文件说明
 
 - `run.sh`: 统一入口，支持 `client` 和 `server`
-- `runDocker.sh`: 启动 linuxserver/wireguard 客户端容器
-- `runWG-easy-server.sh`: 启动 wg-easy 服务端容器
+- `run_client.sh`: 启动 linuxserver/wireguard 客户端容器
+- `run_server.sh`: 启动 wg-easy 服务端容器
 - `config/`: 客户端 WireGuard 配置与模板
 - `wg0.local-gateway.conf.example`: 本地网关规则示例
-- `show-peer.sh`: 查看 linuxserver/wireguard 容器里的 peer 信息
 
 ## 分支约定
 
@@ -28,7 +27,7 @@
 也可以直接执行：
 
 ```sh
-./runDocker.sh
+./run_client.sh
 ```
 
 可覆盖的环境变量：
@@ -56,7 +55,7 @@ export PASSWORD_HASH='your-bcrypt-hash'
 也可以直接执行：
 
 ```sh
-./runWG-easy-server.sh
+./run_server.sh
 ```
 
 常用可覆盖变量：
