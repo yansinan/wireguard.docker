@@ -3,8 +3,11 @@ set -eu
 
 container_name="${CONTAINER_NAME:-wg-easy}"
 state_dir="${WG_STATE_DIR:-$HOME/.wg-easy}"
+docker_network="${DOCKER_NETWORK:-nginxNet}"
 ui_insecure="${INSECURE:-true}"
 disable_ipv6="${DISABLE_IPV6:-false}"
+publish_udp="${PUBLISH_UDP:-false}"
+publish_ui="${PUBLISH_UI:-false}"
 
 legacy_password_hash="${PASSWORD_HASH:-}"
 legacy_wg_host="${WG_HOST:-}"
@@ -24,6 +27,16 @@ route_target="${WG_EXTRA_ROUTE_TARGET:-192.168.1.0/24}"
 route_via="${WG_EXTRA_ROUTE_VIA:-10.0.8.202}"
 route_dev="${WG_EXTRA_ROUTE_DEV:-wg0}"
 
+port_args=""
+
+if [ "$publish_udp" = "true" ]; then
+  port_args="$port_args -p ${WG_PORT:-51820}:51820/udp"
+fi
+
+if [ "$publish_ui" = "true" ]; then
+  port_args="$port_args -p $ui_port:80/tcp"
+fi
+
 mkdir -p "$state_dir"
 
 if [ -n "$legacy_password_hash" ]; then
@@ -42,8 +55,10 @@ fi
 
 docker rm -f "$container_name" >/dev/null 2>&1 || true
 
-docker run -d \
+set -- \
+  docker run -d \
   --name="$container_name" \
+  --network="$docker_network" \
   -e INSECURE="$ui_insecure" \
   -e DISABLE_IPV6="$disable_ipv6" \
   -e INIT_ENABLED="$init_enabled" \
@@ -58,8 +73,6 @@ docker run -d \
   -e INIT_IPV6_CIDR="$init_ipv6_cidr" \
   -v "$state_dir:/etc/wireguard" \
   -v /lib/modules:/lib/modules:ro \
-  -p "${WG_PORT:-51820}:51820/udp" \
-  -p "$ui_port:80/tcp" \
   --cap-add=NET_ADMIN \
   --cap-add=SYS_MODULE \
   --sysctl="net.ipv4.conf.all.src_valid_mark=1" \
@@ -67,8 +80,19 @@ docker run -d \
   --sysctl="net.ipv6.conf.all.disable_ipv6=0" \
   --sysctl="net.ipv6.conf.all.forwarding=1" \
   --sysctl="net.ipv6.conf.default.forwarding=1" \
-  --restart unless-stopped \
-  ghcr.io/wg-easy/wg-easy:15
+  --restart unless-stopped
+
+if [ "$publish_udp" = "true" ]; then
+  set -- "$@" -p "${WG_PORT:-51820}:51820/udp"
+fi
+
+if [ "$publish_ui" = "true" ]; then
+  set -- "$@" -p "$ui_port:80/tcp"
+fi
+
+set -- "$@" ghcr.io/wg-easy/wg-easy:15
+
+"$@"
 
 if [ "$route_enabled" = "true" ]; then
   attempt=0
